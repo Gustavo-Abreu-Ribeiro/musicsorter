@@ -1,0 +1,4 @@
+pywebview>=6.0.0
+mutagen>=1.47.0
+pygame-ce>=2.5.0
+pillow>=10.0.0

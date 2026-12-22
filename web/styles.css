@@ -1,0 +1,1217 @@
+/* MS-80 // Hardware Chassis & Module Grid (Etapa 2 — Parte 1: Layout e Carcaça) */
+
+@font-face {
+  font-family: "Segoe UI Local";
+  src: local("Segoe UI"), url("fonts/segoeui.ttf") format("truetype");
+  font-weight: 400;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Segoe UI Local";
+  src: local("Segoe UI Semibold"), local("Segoe UI Bold"), url("fonts/segoeuib.ttf") format("truetype");
+  font-weight: 600 700;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Cascadia Mono Local";
+  src: local("Cascadia Mono"), url("fonts/CascadiaMono.ttf") format("truetype");
+  font-display: block;
+}
+
+:root,
+:root[data-theme="field"] {
+  --chassis-outer: #DCDAD3;
+  --chassis-wall: #E6E4DE;
+  --plate: #EDEBE5;
+  --plate-hover: #F3F1EC;
+  --seam-dark: #BDBAB1;
+  --recess: #D6D3CB;
+  --hairline: #D2CFC7;
+  --border: #C2BFB7;
+  --bevel-top: #FAF9F5;
+  --bevel-bot: #C8C5BD;
+  --shadow-plate: 0 1px 0 var(--bevel-top) inset, 0 -1px 0 var(--bevel-bot) inset;
+  --shadow-key: 0 1.5px 2px rgba(26, 26, 24, 0.16);
+  --shadow-inset: inset 0 1.5px 2.5px rgba(26, 26, 24, 0.16);
+
+  --hole-dark: #353532;
+  --hole-rim: #FAF9F5;
+
+  --text: #1A1A1A;
+  --text-muted: #8A8A85;
+
+  --accent: #F2511B;
+  --accent-hover: #D94413;
+  --accent-soft: #F5E1D8;
+  --accent-ink: #EFECE6;
+
+  --scroll: #C2BFB7;
+  --scroll-hover: #A3A098;
+
+  --knob-navy: #1E2D4A;
+  --knob-tan: #C4A484;
+  --knob-gray: #8A8A85;
+  --knob-orange: #F2511B;
+
+  --bezel-metal: #C7C4BC;
+  --bezel-gasket: #22221F;
+  --lcd-bg: #121210;
+  --lcd-inner-rim: #282824;
+  --lcd-text: #EFECE6;
+  --lcd-muted: #7D7B75;
+  --lcd-track: #242421;
+  --lcd-ok: #4CC38A;
+  --lcd-warn: #E5A93C;
+  --lcd-over: #F2511B;
+
+  --list-screen-bg: #EAE8E1;
+  --list-screen-hover: #F1EFE9;
+}
+
+:root[data-theme="xy"] {
+  --chassis-outer: #131311;
+  --chassis-wall: #1A1A18;
+  --plate: #222220;
+  --plate-hover: #292926;
+  --seam-dark: #0D0D0B;
+  --recess: #151513;
+  --hairline: #2E2E2B;
+  --border: #363632;
+  --bevel-top: #32322E;
+  --bevel-bot: #121210;
+  --shadow-plate: 0 1px 0 var(--bevel-top) inset, 0 -1px 0 var(--bevel-bot) inset;
+  --shadow-key: 0 2px 3px rgba(0, 0, 0, 0.48);
+  --shadow-inset: inset 0 1.5px 3px rgba(0, 0, 0, 0.55);
+
+  --hole-dark: #0B0B09;
+  --hole-rim: #32322E;
+
+  --text: #EFECE6;
+  --text-muted: #8A8A85;
+
+  --accent: #F2511B;
+  --accent-hover: #D94413;
+  --accent-soft: #33211B;
+  --accent-ink: #EFECE6;
+
+  --scroll: #3A3A36;
+  --scroll-hover: #52524D;
+
+  --bezel-metal: #151513;
+  --bezel-gasket: #0A0A08;
+  --list-screen-bg: #1D1D1B;
+  --list-screen-hover: #252522;
+}
+
+/* Tipografia: Sans limpa para rótulos/nomes, Mono só para números, Dot-Matrix só nos displays; 3 tamanhos */
+:root {
+  --font-sans: "Segoe UI Local", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono Local", "Cascadia Mono", Consolas, monospace;
+
+  --fs-sm: 10px;
+  --fs-md: 13px;
+  --fs-lg: 18px;
+
+  --rad-sm: 6px;
+  --rad-md: 8px;
+  --rad-lg: 10px;
+
+  --row-h: 40px;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--chassis-outer);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.num-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Alças de redimensionamento 8-direções da janela frameless */
+.resize-handle { position: fixed; z-index: 9000; }
+.rh-n  { top: 0; left: 10px; right: 10px; height: 5px; cursor: ns-resize; }
+.rh-s  { bottom: 0; left: 10px; right: 10px; height: 5px; cursor: ns-resize; }
+.rh-w  { left: 0; top: 10px; bottom: 10px; width: 5px; cursor: ew-resize; }
+.rh-e  { right: 0; top: 10px; bottom: 10px; width: 5px; cursor: ew-resize; }
+.rh-nw { top: 0; left: 0; width: 12px; height: 12px; cursor: nwse-resize; }
+.rh-ne { top: 0; right: 0; width: 12px; height: 12px; cursor: nesw-resize; }
+.rh-sw { bottom: 0; left: 0; width: 12px; height: 12px; cursor: nesw-resize; }
+.rh-se { bottom: 0; right: 0; width: 12px; height: 12px; cursor: nwse-resize; }
+
+/* Carcaça física única do aparelho (borda usinada de chassi) */
+.device-chassis {
+  width: 100%;
+  height: 100%;
+  padding: 10px 14px 8px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--chassis-wall);
+  border: 2px solid var(--border);
+  box-shadow:
+    inset 0 1.5px 0 var(--bevel-top),
+    inset 0 -2px 0 var(--bevel-bot),
+    inset 2px 0 0 var(--bevel-top),
+    inset -2px 0 0 var(--bevel-bot);
+}
+
+/* Trilho superior da carcaça */
+.chassis-rail {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+  flex-shrink: 0;
+}
+
+.rail-left,
+.rail-center,
+.rail-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rail-center {
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 16px;
+}
+
+.chassis-screw {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--recess);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.22), 0 1px 0 var(--bevel-top);
+  flex-shrink: 0;
+}
+
+.device-model {
+  font-family: var(--font-sans);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  line-height: 1;
+}
+
+/* Serigrafia de hardware */
+.silk-label,
+.silk-micro,
+.silk-side {
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  line-height: 1;
+}
+
+.rail-telemetry {
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 460px;
+}
+
+/* LEDs físicos embutidos na carcaça (transição de fósforo ~60ms) */
+.hw-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--recess);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
+  transition: background-color 60ms ease, border-color 60ms ease, box-shadow 60ms ease, opacity 60ms ease;
+}
+
+.hw-led.lit-orange {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 6px rgba(242, 81, 27, 0.72);
+}
+
+.hw-led.lit-amber {
+  background: var(--lcd-warn);
+  border-color: var(--lcd-warn);
+  box-shadow: 0 0 5px rgba(229, 169, 60, 0.65);
+}
+
+.hw-led.lit-green {
+  background: var(--lcd-ok);
+  border-color: var(--lcd-ok);
+  box-shadow: 0 0 5px rgba(76, 195, 138, 0.6);
+}
+
+@keyframes ledBlink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.28; }
+}
+
+.hw-led.is-pulsing {
+  animation: ledBlink 560ms ease-in-out infinite;
+}
+
+.rail-pill {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--rad-sm);
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.win-pins {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.win-pin {
+  width: 22px;
+  height: 20px;
+  border-radius: var(--rad-sm);
+  border: 1px solid var(--border);
+  background: var(--plate);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-plate);
+}
+
+.win-pin:hover {
+  background: var(--plate-hover);
+  color: var(--text);
+}
+
+.win-pin.pin-close:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: none;
+}
+
+/* Poço central usinado com placas justapostas (costura escura de 2px estilo OP-1 Field) */
+.module-grid {
+  flex: 1;
+  min-height: 0;
+  background: var(--seam-dark);
+  border: 1.5px solid var(--seam-dark);
+  border-radius: var(--rad-lg);
+  padding: 1.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-shadow: 0 1px 0 var(--bevel-top);
+}
+
+.module-plate {
+  background: var(--plate);
+  border-radius: var(--rad-sm);
+  box-shadow: var(--shadow-plate);
+}
+
+/* LINHA SUPERIOR: Speaker + Master Display | Encoders */
+.upper-bay {
+  height: 116px;
+  display: grid;
+  grid-template-columns: 116px minmax(300px, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.plate-speaker {
+  height: 100%;
+  min-height: 0;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.speaker-grille {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  place-items: center;
+}
+
+.spk-hole {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--hole-dark);
+  box-shadow: 0 1px 0 var(--hole-rim);
+}
+
+.spk-hole.corner-skip {
+  visibility: hidden;
+}
+
+.plate-master-display {
+  height: 100%;
+  min-height: 0;
+  padding: 8px 10px;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.plate-side-silk {
+  width: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 2px 0;
+  flex-shrink: 0;
+}
+
+/* Moldura física chanfrada (bezel) usada nos displays */
+.display-bezel {
+  background: var(--bezel-metal);
+  border: 1px solid var(--seam-dark);
+  border-radius: var(--rad-md);
+  padding: 3px;
+  box-shadow: var(--shadow-inset), 0 1px 0 var(--bevel-top);
+}
+
+.master-bezel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--bezel-gasket);
+  padding: 3px;
+}
+
+#oledCanvas {
+  position: absolute;
+  inset: 3px;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  display: block;
+  border-radius: var(--rad-sm);
+  background: var(--lcd-bg);
+  transition: opacity 55ms ease-out, filter 55ms ease-out;
+}
+
+#oledCanvas.is-blinking {
+  opacity: 0.72;
+  filter: brightness(1.32) contrast(1.1);
+}
+
+/* Banco de Encoders OP-1 (direita) — arraste vertical/horizontal com detents ~60ms */
+.encoders-bay {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 92px);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 2px;
+}
+
+.plate-encoder {
+  height: 100%;
+  min-height: 0;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.enc-collar {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--recess);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-inset), 0 1px 0 var(--bevel-top);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 60ms ease, box-shadow 60ms ease, transform 60ms ease;
+}
+
+.plate-encoder.is-dragging .enc-collar {
+  border-color: var(--text-muted);
+}
+
+.enc-collar.is-detent {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 2px rgba(242, 81, 27, 0.34),
+    var(--shadow-inset);
+}
+
+.enc-body {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--plate-hover);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 var(--bevel-top), var(--shadow-key);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.enc-cap {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  position: relative;
+  transition: transform 60ms cubic-bezier(0.2, 0.95, 0.3, 1);
+  will-change: transform;
+}
+
+.cap-navy   { background: var(--knob-navy); }
+.cap-tan    { background: var(--knob-tan); }
+.cap-gray   { background: var(--knob-gray); }
+.cap-orange { background: var(--knob-orange); }
+
+.enc-notch {
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  width: 2px;
+  height: 8px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: #EFECE6;
+}
+
+.enc-readout {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  line-height: 1;
+  transition: color 60ms ease, transform 60ms ease;
+}
+
+.enc-readout.is-detent {
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+
+/* LINHA CENTRAL: Módulos de Transporte, Captura e Saída (Parte 2: Teclas com Glifo em Encaixes) */
+.deck-bay {
+  display: grid;
+  grid-template-columns: auto minmax(260px, 1fr) auto;
+  gap: 2px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 40;
+}
+
+.plate-transport,
+.plate-capture,
+.plate-output {
+  padding: 7px 12px 9px 12px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.plate-transport .silk-side,
+.plate-output .silk-side {
+  align-self: center;
+  margin-right: 2px;
+}
+
+.capture-silk-col {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.capture-slot-col {
+  flex: 1;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.slot-silk {
+  padding-left: 2px;
+}
+
+.lcd-input-bezel {
+  height: 39px;
+  border-radius: var(--rad-md);
+  background: var(--lcd-bg);
+  border: 2px solid var(--bezel-gasket);
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.55), 0 1px 0 var(--bevel-top);
+  padding: 0 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.lcd-input-bezel input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--lcd-text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.lcd-input-bezel input::placeholder {
+  color: var(--lcd-muted);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.1em;
+}
+
+.mini-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: transparent;
+}
+
+.mini-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+}
+
+.mini-progress-fill.indeterminate {
+  width: 28%;
+  position: absolute;
+  animation: slidePulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes slidePulse {
+  from { left: 0%; }
+  to   { left: 72%; }
+}
+
+.deck-controls-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+}
+
+/* Unidade de tecla física: serigrafia externa + encaixe rebaixado + tecla lisa só com glifo */
+.key-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+
+.key-silk-row {
+  height: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.key-silk {
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.key-silk.silk-accent {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.hw-led.led-micro {
+  width: 5px;
+  height: 5px;
+}
+
+/* Encaixe rebaixado (socket usinado na placa) */
+.key-socket {
+  padding: 2.5px;
+  border-radius: var(--rad-md);
+  background: var(--seam-dark);
+  border: 1px solid var(--border);
+  box-shadow:
+    inset 0 1.5px 2.5px rgba(0, 0, 0, 0.28),
+    0 1px 0 var(--bevel-top);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Tecla física lisa só com glifo — afunda exatamente 2px ao pressionar */
+.hw-key {
+  width: 40px;
+  height: 34px;
+  padding: 0;
+  margin: 0 0 2px 0;
+  border-radius: var(--rad-sm);
+  border: 1px solid var(--border);
+  background: var(--plate);
+  color: var(--text);
+  box-shadow:
+    inset 0 1px 0 var(--bevel-top),
+    0 2px 0 var(--bevel-bot),
+    0 3px 3px rgba(0, 0, 0, 0.2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transform: translateY(0px);
+  transition: transform 48ms cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 48ms ease, background-color 70ms ease;
+}
+
+.hw-key.key-wide {
+  width: 50px;
+}
+
+.key-svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+  pointer-events: none;
+}
+
+.hw-key:hover:not(:disabled) {
+  background: var(--plate-hover);
+}
+
+.hw-key:active:not(:disabled),
+.hw-key.is-pressed:not(:disabled) {
+  transform: translateY(2px);
+  background: var(--recess);
+  box-shadow: inset 0 1.5px 2px rgba(0, 0, 0, 0.24);
+}
+
+.hw-key.is-open {
+  background: var(--recess);
+  color: var(--accent);
+}
+
+/* Única tecla em destaque Laranja TE */
+.hw-key.key-accent {
+  background: var(--accent);
+  border-color: #C93D10;
+  color: var(--accent-ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 2px 0 #A8310B,
+    0 3px 3px rgba(0, 0, 0, 0.26);
+}
+
+.hw-key.key-accent:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.hw-key.key-accent:active:not(:disabled),
+.hw-key.key-accent.is-pressed:not(:disabled) {
+  transform: translateY(2px);
+  background: #CC3E10;
+  box-shadow: inset 0 1.5px 2.5px rgba(0, 0, 0, 0.38);
+}
+
+.hw-key:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Popovers táticos das teclas agrupadas (PROJ / FILE) */
+.popover-anchor {
+  position: relative;
+}
+
+.hw-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 204px;
+  background: var(--plate);
+  border: 1.5px solid var(--border);
+  border-radius: var(--rad-md);
+  padding: 6px;
+  box-shadow:
+    inset 0 1px 0 var(--bevel-top),
+    0 8px 20px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 500;
+}
+
+.hw-popover.popover-right {
+  left: auto;
+  right: 0;
+}
+
+.popover-title {
+  padding: 3px 6px 5px 6px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 2px;
+}
+
+.popover-sep {
+  height: 1px;
+  background: var(--hairline);
+  margin: 3px 2px;
+}
+
+.popover-item {
+  height: 28px;
+  padding: 0 8px;
+  border: none;
+  border-radius: var(--rad-sm);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.popover-item:hover {
+  background: var(--accent-soft);
+}
+
+.popover-tag {
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.popover-tag.is-on {
+  color: var(--accent);
+}
+
+.log-drawer {
+  margin: 0;
+  max-height: 92px;
+  overflow-y: auto;
+  border-radius: var(--rad-sm);
+  background: var(--lcd-bg);
+  color: var(--lcd-text);
+  border: 2px solid var(--bezel-gasket);
+  padding: 8px 10px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  white-space: pre-wrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.preview-strip {
+  height: 26px;
+  background: var(--plate);
+  border-radius: var(--rad-sm);
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow-plate);
+}
+
+.preview-name {
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.preview-seek-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--recess);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.preview-seek-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+}
+
+.preview-time {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+/* MÓDULO INFERIOR: Lista dentro de um Display com Bezel */
+.plate-list-module {
+  flex: 1;
+  min-height: 0;
+  padding: 8px 10px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.list-bezel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+  flex-shrink: 0;
+}
+
+.list-display-bezel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  background: var(--bezel-metal);
+}
+
+.list-screen-surface {
+  flex: 1;
+  min-height: 0;
+  background: var(--list-screen-bg);
+  border: 1.5px solid var(--bezel-gasket);
+  border-radius: var(--rad-sm);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Grid enxuta da lista na Parte 3: apenas NO, TRACK (nome) e TIME + marcador laranja, grip discreto e ✕ */
+.track-grid {
+  display: grid;
+  grid-template-columns: 4px 22px 48px minmax(180px, 1fr) 78px 32px;
+  align-items: center;
+}
+
+.track-header-wrap {
+  padding: 0 8px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.track-header {
+  width: 100%;
+  height: 30px;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.header-hairline {
+  height: 1px;
+  background: var(--hairline);
+  margin: 0 8px;
+  flex-shrink: 0;
+}
+
+.ta-center { text-align: center; }
+.ta-left   { text-align: left; }
+.ta-right  { text-align: right; }
+.pad-x     { padding: 0 8px; }
+
+.list-viewport {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  padding: 0 8px 6px 8px;
+}
+
+.virtual-scroller {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+}
+
+.virtual-scroller::-webkit-scrollbar { width: 10px; }
+.virtual-scroller::-webkit-scrollbar-track { background: transparent; }
+.virtual-scroller::-webkit-scrollbar-thumb {
+  background: var(--scroll);
+  border-radius: 5px;
+  border: 2px solid var(--list-screen-bg);
+}
+.virtual-scroller::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+
+.virtual-spacer { width: 100%; pointer-events: none; }
+.virtual-pool { position: absolute; top: 0; left: 0; right: 0; }
+
+.track-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--row-h);
+  background: var(--list-screen-bg);
+  border-bottom: 1px solid var(--hairline);
+  font-size: var(--fs-md);
+  will-change: transform;
+}
+
+.track-row:hover { background: var(--list-screen-hover); }
+.track-row.is-selected,
+.track-row.is-dragging,
+.track-row.is-drop-target { background: var(--accent-soft); }
+.track-row.is-drop-target { box-shadow: inset 0 -2px 0 var(--accent); }
+
+.row-marker { width: 4px; height: 100%; background: transparent; }
+.track-row.is-selected .row-marker,
+.track-row.is-dragging .row-marker { background: var(--accent); }
+.track-row.is-overflow:not(.is-selected) .row-marker { background: rgba(242, 81, 27, 0.45); }
+
+.col-handle {
+  text-align: center;
+  color: var(--text-muted);
+  opacity: 0.45;
+  cursor: grab;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 80ms ease;
+}
+
+.track-row:hover .col-handle,
+.track-row.is-selected .col-handle {
+  opacity: 0.95;
+}
+
+.col-index {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.track-row.is-selected .col-index,
+.track-row.is-playing .col-index,
+.track-row.is-overflow .col-index {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.col-name-wrap {
+  min-width: 0;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.row-play-pip {
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  color: var(--accent);
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.col-name {
+  font-family: var(--font-sans);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+
+.track-row.is-selected .col-name {
+  font-weight: 600;
+}
+
+.col-time {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  padding: 0 8px;
+  text-align: right;
+  color: var(--text);
+}
+
+.track-row.is-overflow .col-name,
+.track-row.is-overflow .col-time { color: var(--accent); }
+
+.col-del { display: flex; align-items: center; justify-content: center; }
+.del-btn {
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  opacity: 0.5;
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  cursor: pointer;
+  transition: opacity 80ms ease, color 80ms ease;
+}
+.track-row:hover .del-btn,
+.track-row.is-selected .del-btn { opacity: 1; }
+.del-btn:hover { color: var(--accent); }
+
+.row-inline-progress {
+  position: absolute;
+  left: 4px;
+  bottom: 0;
+  height: 2px;
+  width: 0%;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+/* Empty state dentro do visor */
+.empty-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.led-dot-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.led-dot { width: 6px; height: 6px; border-radius: 50%; border: 1.3px solid var(--border); }
+.led-dot.active { background: var(--accent); border-color: var(--accent); }
+
+.empty-title {
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.empty-hint {
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+
+/* Base da carcaça */
+.chassis-bottom-rim {
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+  flex-shrink: 0;
+}
+
+/* Overlay Explorer Drop */
+.drop-overlay {
+  position: fixed;
+  inset: 12px;
+  z-index: 8000;
+  border-radius: var(--rad-lg);
+  border: 2px dashed var(--accent);
+  background: rgba(230, 228, 222, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+:root[data-theme="xy"] .drop-overlay { background: rgba(26, 26, 24, 0.88); }
+
+.drop-card {
+  background: var(--plate);
+  border: 1px solid var(--border);
+  border-radius: var(--rad-md);
+  padding: 24px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  box-shadow: var(--shadow-key);
+}
+.drop-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.drop-title { font-size: var(--fs-md); font-weight: 700; letter-spacing: 0.12em; }
+.drop-sub { font-size: var(--fs-sm); color: var(--text-muted); letter-spacing: 0.14em; }

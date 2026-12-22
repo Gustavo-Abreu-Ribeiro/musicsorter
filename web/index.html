@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="field">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MS-80 // MUSICSORTER</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Alças invisíveis de redimensionamento 8-direções (janela frameless) -->
+  <div class="resize-handle rh-n" data-edge="n"></div>
+  <div class="resize-handle rh-s" data-edge="s"></div>
+  <div class="resize-handle rh-e" data-edge="e"></div>
+  <div class="resize-handle rh-w" data-edge="w"></div>
+  <div class="resize-handle rh-nw" data-edge="nw"></div>
+  <div class="resize-handle rh-ne" data-edge="ne"></div>
+  <div class="resize-handle rh-sw" data-edge="sw"></div>
+  <div class="resize-handle rh-se" data-edge="se"></div>
+
+  <!-- Overlay de Drop do Windows Explorer -->
+  <div id="dropOverlay" class="drop-overlay hidden">
+    <div class="drop-card">
+      <div class="drop-dot"></div>
+      <div class="drop-title">DROP AUDIO FILES OR FOLDERS</div>
+      <div class="drop-sub">MP3 · WAV · FLAC · WMA · M4A</div>
+    </div>
+  </div>
+
+  <!-- Carcaça única do aparelho (porcelana/alumínio com borda chanfrada de chassi) -->
+  <div class="device-chassis">
+    <!-- Aro superior da carcaça (arraste nativo + serigrafia do modelo + micro pinos de janela) -->
+    <header id="titleDragBar" class="chassis-rail">
+      <div class="rail-left">
+        <span class="chassis-screw" aria-hidden="true"></span>
+        <span class="device-model">MS-80</span>
+        <span id="powerLed" class="hw-led lit-orange" aria-hidden="true"></span>
+        <span class="silk-label">CD-R FIELD DECK</span>
+      </div>
+
+      <div class="rail-center">
+        <span id="statusDot" class="hw-led" aria-hidden="true"></span>
+        <span id="statusText" class="rail-telemetry">READY</span>
+      </div>
+
+      <div class="rail-right">
+        <button id="btnOpenExportDir" class="rail-pill hidden" type="button">OPEN FOLDER</button>
+        <div class="win-pins">
+          <button id="btnWinMin" class="win-pin" title="Minimizar" type="button">─</button>
+          <button id="btnWinMax" class="win-pin" title="Maximizar / Restaurar" type="button">□</button>
+          <button id="btnWinClose" class="win-pin pin-close" title="Fechar" type="button">×</button>
+        </div>
+        <span class="chassis-screw" aria-hidden="true"></span>
+      </div>
+    </header>
+
+    <!-- Grade fixa de módulos usinados (costuras de 2px estilo OP-1 Field) -->
+    <main class="module-grid">
+      <!-- LINHA SUPERIOR: Speaker + Display Master à esquerda | Encoders funcionais à direita -->
+      <section class="upper-bay">
+        <div class="module-plate plate-speaker">
+          <div id="speakerTile" class="speaker-grille" aria-hidden="true"></div>
+          <span class="silk-micro">SPK</span>
+        </div>
+
+        <div class="module-plate plate-master-display">
+          <div class="plate-side-silk">
+            <span class="silk-micro">MASTER</span>
+            <span id="overLed" class="hw-led" title="Alerta de capacidade"></span>
+          </div>
+          <div id="masterBezel" class="display-bezel master-bezel">
+            <canvas id="oledCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="encoders-bay">
+          <div id="encMode" class="module-plate plate-encoder" data-knob="mode" title="Modo de CD: Áudio 80m / Dados 700MB">
+            <span class="silk-micro">MODE</span>
+            <div class="enc-collar">
+              <div class="enc-body">
+                <div id="knobModeCap" class="enc-cap cap-navy" style="transform: rotate(-35deg)">
+                  <span class="enc-notch"></span>
+                </div>
+              </div>
+            </div>
+            <span id="valMode" class="enc-readout num-mono">80M</span>
+          </div>
+
+          <div id="encFormat" class="module-plate plate-encoder" data-knob="format" title="Formato de download">
+            <span class="silk-micro">FORMAT</span>
+            <div class="enc-collar">
+              <div class="enc-body">
+                <div id="knobFormatCap" class="enc-cap cap-tan" style="transform: rotate(-45deg)">
+                  <span class="enc-notch"></span>
+                </div>
+              </div>
+            </div>
+            <span id="valFormat" class="enc-readout">MP3</span>
+          </div>
+
+          <div id="encRate" class="module-plate plate-encoder" data-knob="rate" title="Bitrate de download">
+            <span class="silk-micro">RATE</span>
+            <div class="enc-collar">
+              <div class="enc-body">
+                <div id="knobRateCap" class="enc-cap cap-gray" style="transform: rotate(-45deg)">
+                  <span class="enc-notch"></span>
+                </div>
+              </div>
+            </div>
+            <span id="valRate" class="enc-readout num-mono">320K</span>
+          </div>
+
+          <div id="encFinish" class="module-plate plate-encoder" data-knob="finish" title="Acabamento da carcaça: FIELD / XY">
+            <span class="silk-micro">FINISH</span>
+            <div class="enc-collar">
+              <div class="enc-body">
+                <div id="knobFinishCap" class="enc-cap cap-orange" style="transform: rotate(-35deg)">
+                  <span class="enc-notch"></span>
+                </div>
+              </div>
+            </div>
+            <span id="valFinish" class="enc-readout">FIELD</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- LINHA CENTRAL: Teclas físicas lisas com glifo em encaixes rebaixados e label externo -->
+      <section class="deck-bay">
+        <!-- Módulo Transporte + Entrada Local -->
+        <div class="module-plate plate-transport">
+          <span class="silk-side">DECK</span>
+          <div class="deck-controls-row">
+            <div class="key-unit">
+              <div class="key-silk-row">
+                <span class="key-silk">PLAY</span>
+                <span id="playLed" class="hw-led led-micro" aria-hidden="true"></span>
+              </div>
+              <div class="key-socket">
+                <button id="previewToggleBtn" class="hw-key" type="button" title="Play / Pause prévia">
+                  <svg id="iconPlayGlyph" class="key-svg" viewBox="0 0 16 16" aria-hidden="true">
+                    <polygon points="4.5,3 13,8 4.5,13" fill="currentColor"></polygon>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="key-unit">
+              <div class="key-silk-row"><span class="key-silk">STOP</span></div>
+              <div class="key-socket">
+                <button id="previewStopBtn" class="hw-key" type="button" title="Parar prévia">
+                  <svg class="key-svg" viewBox="0 0 16 16" aria-hidden="true">
+                    <rect x="4" y="4" width="8" height="8" rx="1" fill="currentColor"></rect>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="key-unit">
+              <div class="key-silk-row"><span class="key-silk">ADD</span></div>
+              <div class="key-socket">
+                <button id="btnAddFiles" class="hw-key" type="button" title="Adicionar músicas">
+                  <svg class="key-svg" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M8 3.2v9.6M3.2 8h9.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="key-unit">
+              <div class="key-silk-row"><span class="key-silk">DIR</span></div>
+              <div class="key-socket">
+                <button id="btnAddFolder" class="hw-key" type="button" title="Adicionar pasta">
+                  <svg class="key-svg" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M2.2 4.5a1 1 0 0 1 1-1h3.1l1.4 1.5h5.1a1 1 0 0 1 1 1v5.5a1 1 0 0 1-1 1H3.2a1 1 0 0 1-1-1V4.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="key-unit">
+              <div class="key-silk-row">
+                <span id="lblClear" class="key-silk">CLR</span>
+                <span id="dotClear" class="hw-led led-micro" aria-hidden="true"></span>
+              </div>
+              <div class="key-socket">
+                <button id="btnClear" class="hw-key" type="button" title="Limpar tracklist (2 cliques)">
+                  <svg class="key-svg" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Módulo Captura Link (Spotify / YouTube) -->
+        <div class="module-plate plate-capture">
+          <div class="capture-silk-col">
+            <span class="silk-side">IN</span>
+            <span id="engineLed" class="hw-led" title="Status spotdl / yt-dlp"></span>
+          </div>
+          <div class="capture-slot-col">
+            <span class="key-silk slot-silk">URL / SEARCH</span>
+            <div class="lcd-input-bezel">
+              <input
+                id="downloadInput"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="SPOTIFY / YOUTUBE..."
+              >
+              <div class="mini-progress-track">
+                <div id="dlProgressFill" class="mini-progress-fill"></div>
+              </div>
+            </div>
+          </div>
+          <div class="deck-controls-row">
+            <div class="key-unit">
+              <div class="key-silk-row">
+                <span id="lblDownloadBtn" class="key-silk">GET</span>
+                <span id="syncLed" class="hw-led led-micro" aria-hidden="true"></span>
+              </div>
+              <div class="key-socket">
+                <button id="btnDownload" class="hw-key" type="button" title="Baixar link ou busca">
+                  <svg id="iconDownloadGlyph" class="key-svg" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M8 3v7.5M4.8 7.6 8 10.9l3.2-3.3M3.5 13h9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="key-unit">
+              <div class="key-silk-row">
+                <span id="lblToggleLog" class="key-silk">LOG</span>
+                <span id="logLed" class="hw-led led-micro" aria-hidden="true"></span>
+              </div>
+              <div class="key-socket">
+                <button id="btnToggleLog" class="hw-key" type="button" title="Console de captura">
+                  <svg class="key-svg" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M3.5 5.2 6.5 8l-3 2.8M8 11h4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Módulo Projeto & Gravação CD (ações secundárias agrupadas + 1 única tecla laranja) -->
+        <div class="module-plate plate-output">
+          <span class="silk-side">OUT</span>
+          <div class="deck-controls-row">
+            <!-- Tecla agrupada PROJ: Abrir / Salvar .JSON -->
+            <div class="key-unit popover-anchor">
+              <div class="key-silk-row"><span class="key-silk">PROJ</span></div>
+              <div class="key-socket">
+                <button id="btnGroupProj" class="hw-key" type="button" title="Projeto (.JSON): Abrir / Salvar">
+                  <svg class="key-svg" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M8 12.8V5.2M4.8 8.3 8 5l3.2 3.3M3.5 3h9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                </button>
+              </div>
+              <div id="popoverProj" class="hw-popover hidden">
+                <div class="popover-title">PROJECT (.JSON)</div>
+                <button id="btnOpenJson" class="popover-item" type="button">
+                  <span>OPEN PROJECT</span><span class="popover-tag">.JSON</span>
+                </button>
+                <button id="btnSaveJson" class="popover-item" type="button">
+                  <span>SAVE PROJECT</span><span class="popover-tag">.JSON</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Tecla agrupada FILE: .TXT / .M3U / Opções de Captura -->
+            <div class="key-unit popover-anchor">
+              <div class="key-silk-row"><span class="key-silk">FILE</span></div>
+              <div class="key-socket">
+                <button id="btnGroupFile" class="hw-key" type="button" title="Listas (.TXT / .M3U) e Pasta de Download">
+                  <svg class="key-svg" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M3.2 4.5h9.6M3.2 8h9.6M3.2 11.5h6.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
+                  </svg>
+                </button>
+              </div>
+              <div id="popoverFile" class="hw-popover popover-right hidden">
+                <div class="popover-title">LISTS &amp; ROUTING</div>
+                <button id="btnExportTxt" class="popover-item" type="button">
+                  <span>EXPORT TRACKLIST</span><span class="popover-tag">.TXT</span>
+                </button>
+                <button id="btnExportM3u" class="popover-item" type="button">
+                  <span>EXPORT PLAYLIST</span><span class="popover-tag">.M3U</span>
+                </button>
+                <div class="popover-sep"></div>
+                <button id="btnPickDlDir" class="popover-item" type="button">
+                  <span>DOWNLOAD FOLDER</span><span class="popover-tag">DIR</span>
+                </button>
+                <button id="btnMenuAutoAdd" class="popover-item" type="button">
+                  <span>AUTO-ADD TO CD</span><span id="tagAutoAdd" class="popover-tag is-on">ON</span>
+                </button>
+                <button id="btnEngine" class="popover-item" type="button">
+                  <span>CAPTURE ENGINE</span><span class="popover-tag key-label">AUTO</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- ÚNICA AÇÃO EM DESTAQUE LARANJA TE: Exportar Pasta Pronta CDBurnerXP -->
+            <div class="key-unit">
+              <div class="key-silk-row"><span id="lblExportFolder" class="key-silk silk-accent">EXPORT</span></div>
+              <div class="key-socket socket-accent">
+                <button id="btnExportFolder" class="hw-key key-accent key-wide" type="button" title="Exportar Pasta Pronta para CDBurnerXP">
+                  <svg class="key-svg" viewBox="0 0 16 16" aria-hidden="true">
+                    <circle cx="8" cy="8" r="4.2" fill="currentColor"></circle>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Console de captura retrátil (embutido em bezel LCD quando aberto) -->
+      <pre id="logDrawer" class="log-drawer hidden"></pre>
+
+      <!-- Barra de seek da prévia quando ativa -->
+      <div id="previewStrip" class="preview-strip hidden">
+        <span id="previewName" class="preview-name">—</span>
+        <div id="previewSeekTrack" class="preview-seek-track" title="Clique para buscar posição">
+          <div id="previewSeekFill" class="preview-seek-fill"></div>
+        </div>
+        <span id="previewTime" class="preview-time num-mono">00:00 / 00:00</span>
+      </div>
+
+      <!-- MÓDULO INFERIOR: Lista dentro de um Display Emoldurado com Bezel -->
+      <section class="module-plate plate-list-module">
+        <div class="list-bezel-header">
+          <span class="silk-micro">TRACK DISPLAY</span>
+          <span id="engineBadge" class="silk-micro">SPOTDL · YT-DLP</span>
+        </div>
+
+        <div class="display-bezel list-display-bezel">
+          <div class="list-screen-surface">
+            <div id="trackHeaderWrap" class="track-header-wrap">
+              <div id="trackHeader" class="track-grid track-header">
+                <div></div>
+                <div class="ta-center"></div>
+                <div class="ta-center">NO</div>
+                <div class="ta-left pad-x">TRACK</div>
+                <div class="ta-right pad-x">TIME</div>
+                <div class="ta-center"></div>
+              </div>
+            </div>
+            <div class="header-hairline"></div>
+
+            <div id="listViewport" class="list-viewport">
+              <div id="virtualScroller" class="virtual-scroller">
+                <div id="virtualSpacer" class="virtual-spacer"></div>
+                <div id="virtualPool" class="virtual-pool"></div>
+              </div>
+
+              <div id="emptyState" class="empty-state">
+                <div class="led-dot-row" aria-hidden="true">
+                  <span class="led-dot"></span>
+                  <span class="led-dot"></span>
+                  <span class="led-dot"></span>
+                  <span class="led-dot active"></span>
+                  <span class="led-dot"></span>
+                  <span class="led-dot"></span>
+                  <span class="led-dot"></span>
+                </div>
+                <div class="empty-title">NO TRACKS LOADED</div>
+                <div class="empty-hint">DROP AUDIO FILES · ADD FOLDER · PASTE LINK</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Parafusos inferiores da carcaça -->
+    <footer class="chassis-bottom-rim" aria-hidden="true">
+      <span class="chassis-screw"></span>
+      <span class="silk-micro">44.1 KHZ · 16-BIT RED BOOK / ISO-9660</span>
+      <span class="chassis-screw"></span>
+    </footer>
+  </div>
+
+  <!-- Inputs ocultos de compatibilidade de estado -->
+  <input id="chkAutoAdd" type="checkbox" checked class="hidden">
+  <span id="dlStatusText" class="hidden"></span>
+
+  <script src="app.js"></script>
+</body>
+</html>
